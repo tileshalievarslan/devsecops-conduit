@@ -11,8 +11,8 @@ const app = express();
 
 app.use(compression());
 app.disable("x-powered-by");
-// A reverse proxy on this machine (Caddy) is in front of us: believe its X-Forwarded-* headers.
-app.set("trust proxy", "loopback");
+// Caddy is in front of us, on this machine or across Docker's private network: believe its X-Forwarded-* headers.
+app.set("trust proxy", "loopback, uniquelocal");
 
 if (DEVELOPMENT) {
   console.log("Starting development server");
@@ -34,16 +34,3 @@ if (DEVELOPMENT) {
     }
   });
 } else {
-  console.log("Starting production server");
-  app.use(
-    "/assets",
-    express.static("build/client/assets", { immutable: true, maxAge: "1y" })
-  );
-  app.use(morgan("tiny"));
-  app.use(express.static("build/client", { maxAge: "1h" }));
-  app.use(await import(BUILD_PATH).then((mod) => mod.app));
-}
-
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
