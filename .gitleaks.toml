@@ -6,3 +6,8 @@ useDefault = true
 [[allowlists]]
 description = "Course lesson texts"
 paths = ['''^lessons/''', '''^README\.md$''']
+
+[[allowlists]]
+description = "Image tags are commit SHAs, not keys"
+regexTarget = "line"
+regexes = ['''image:\s*ghcr\.io/[a-z0-9-]+/conduit-(api|web):[0-9a-f]{40}\s*$''']
